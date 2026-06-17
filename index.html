@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choricharrón - Asistente de Ventas Digital</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Carga de Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #111111; /* Negro según identidad visual */
+        }
+        /* Contenedor principal de la tarjeta */
+        .card-container {
+            width: 100%; /* Ocupa el ancho completo por defecto */
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Media Query para pantallas más grandes (tablets, desktops) */
+        @media (min-width: 450px) {
+            .card-container {
+                max-width: 420px; /* Ancho máximo en pantallas grandes */
+                margin: 2rem auto; /* Centrado y con margen vertical */
+                min-height: calc(100vh - 4rem);
+                border-radius: 24px; /* Bordes redondeados */
+                overflow: hidden; /* Asegura que el contenido respete los bordes */
+            }
+        }
+
+        /* Imagen de fondo principal premium de asados */
+        .main-bg {
+            background-image: url('https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            height: 200px;
+        }
+        /* Sección de contenido principal */
+        .content-section {
+            background: linear-gradient(180deg, #111111 0%, #222222 100%);
+            margin-top: -60px;
+            border-top-left-radius: 50px;
+            border-top-right-radius: 50px;
+            position: relative;
+            padding-bottom: 2rem;
+            flex-grow: 1;
+        }
+        /* Contenedor para la foto de perfil y el ícono de verificación */
+        .profile-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-top: -105px;
+        }
+        /* Estilo de la foto de perfil */
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            border: 5px solid #C1121F;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+        /* Ícono de verificación premium */
+        .verification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: #C1121F; /* Rojo de la marca */
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        /* Estilo general para los botones de acción principal */
+        .action-btn {
+            background-color: #C1121F;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(193, 18, 31, 0.5);
+        }
+        /* Estilo para los botones de íconos sociales */
+        .social-btn {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .social-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+            border-color: #C1121F;
+        }
+        /* Footer */
+        .footer-banner {
+            background-color: #111111;
+            color: #FFFFFF;
+            border-top: 1px solid #222222;
+        }
+
+        /* --- ESTILOS PROFESIONALES PARA POPUPS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: #ffffff;
+            border-radius: 20px;
+            max-width: 95%;
+            width: 500px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 5px solid #C1121F; 
+            opacity: 0;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f0f4f8;
+            position: relative;
+        }
+        .modal-header-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-align: center;
+            color: #111111;
+            max-width: calc(100% - 40px);
+            margin: 0 auto;
+        }
+        /* Franja decorativa para los títulos */
+        .modal-header-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 4px;
+            background-color: #C1121F;
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: #f0f4f8;
+            color: #111111;
+            border-radius: 99px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border: none;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .modal-close-btn:hover {
+            background-color: #C1121F;
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        .whatsapp-green {
+            background-color: #25D366 !important;
+        }
+        .whatsapp-green:hover {
+            background-color: #128C7E !important;
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <!-- SECCIÓN DE IMAGEN SUPERIOR -->
+        <div class="main-bg"></div>
+        
+        <!-- SECCIÓN DE CONTENIDO PRINCIPAL -->
+        <div class="content-section">
+            <div class="flex flex-col items-center px-6 text-center">
+                <!-- Contenedor de Foto de Perfil y Badge -->
+                <div class="profile-container">
+                    <img src="https://i.postimg.cc/HLpWFBgX/signal-2026-06-16-143825.jpg" alt="Logo Choricharrón" class="profile-pic object-cover rounded-full" onerror="this.onerror=null; this.src='https://placehold.co/150x150/C1121F/FFFFFF?text=Choricharrón'">
+                    <div class="verification-badge">
+                        <i class="fas fa-fire text-sm"></i>
+                    </div>
+                </div>
+                
+                <!-- Nombre y Profesión -->
+                <h1 class="text-3xl font-bold text-white mt-4 tracking-tight">Choricharrón</h1>
+                <p class="text-md text-[#C1121F] font-semibold uppercase mt-1 tracking-wider">El mejor chorizo, hecho con el mejor chicharrón.</p>
+                <p class="text-white opacity-90 mt-4 max-w-sm text-sm leading-relaxed">Disfruta el auténtico sabor del mejor chorizo de chicharrón artesanal, elaborado con ingredientes seleccionados y listo para acompañar tus mejores momentos.</p>
+                
+                <!-- Botones Principales de Acción -->
+                <div class="flex flex-col sm:flex-row gap-4 w-full max-w-xs mx-auto mt-8">
+                    <div id="agendar-btn" class="action-btn flex-1 flex items-center justify-center gap-3 font-semibold py-3 rounded-full text-lg">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span>🍖 Realizar pedido</span>
+                    </div>
+                    <a href="tel:+573113031480" class="action-btn flex-1 flex items-center justify-center gap-3 font-semibold py-3 rounded-full text-lg">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>Llamar</span>
+                    </a>
+                </div>
+                
+                <p class="text-white opacity-60 mt-8 text-xs uppercase tracking-widest">Toca los íconos para interactuar</p>
+
+                <!-- Íconos de Contacto y Redes Sociales -->
+                <div class="grid grid-cols-4 gap-3 w-full max-w-sm mx-auto mt-4">
+                    <div id="services-btn" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fas fa-utensils text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">Productos</span>
+                    </div>
+                    <div id="horario-btn" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fas fa-clock text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">Horario</span>
+                    </div>
+                    <div id="qr-code-btn" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fas fa-qrcode text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">Código QR</span>
+                    </div>
+                    <a href="https://wa.me/573113031480" target="_blank" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl text-green-400">
+                        <i class="fab fa-whatsapp text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium text-white">WhatsApp</span>
+                    </a>
+                    <a href="https://www.facebook.com/share/18uVyQtaHk/" target="_blank" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fab fa-facebook-f text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">Facebook</span>
+                    </a>
+                    <a href="https://www.instagram.com/chorizodechicharron" target="_blank" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fab fa-instagram text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">Instagram</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@choricharron" target="_blank" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fab fa-tiktok text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">TikTok</span>
+                    </a>
+                    <div id="save-contact-btn" class="social-btn flex flex-col justify-center items-center py-3 w-full h-20 rounded-2xl">
+                        <i class="fas fa-save text-2xl"></i>
+                        <span class="text-xs mt-2 font-medium">Guardar VCF</span>
+                    </div>
+                </div>
+
+                <!-- Texto para instalar -->
+                <div id="install-btn" class="text-white opacity-80 mt-8 text-center cursor-pointer hover:opacity-100 transition underline text-sm">
+                    ¿Cómo instalar en mi dispositivo?
+                </div>
+            </div>
+        </div>
+        
+        <!-- BANNER INFERIOR -->
+        <div class="footer-banner text-center py-4 px-4 font-semibold">
+            <p class="text-xs opacity-70">Asistente de Ventas Digital Automático 24/7</p>
+            <p class="text-sm mt-1 text-[#C1121F]">Choricharrón Premium © 2026</p>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL DE PRODUCTOS (SERVICIOS) -->
+    <div id="services-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-header-title">Nuestra Carta Premium</h2>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-cols-1 gap-6 text-left">
+                    <!-- Producto 1 -->
+                    <div class="flex items-start space-x-4 border-b pb-3">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=compress&cs=tinysrgb&w=150" alt="Choricharrón Tradicional" class="w-20 h-20 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='https://placehold.co/150x150/C1121F/FFFFFF?text=Tradicional'">
+                        <div class="flex-1">
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-bold text-gray-900 text-sm">Choricharrón Tradicional 500 g</h3>
+                                <span class="text-[#C1121F] font-bold text-sm">$18.900</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Nuestra receta insignia artesanal con el crunch perfecto del chicharrón.</p>
+                        </div>
+                    </div>
+                    <!-- Producto 2 -->
+                    <div class="flex items-start space-x-4 border-b pb-3">
+                        <img src="https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=compress&cs=tinysrgb&w=150" alt="Choricharrón Ahumado" class="w-20 h-20 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='https://placehold.co/150x150/C1121F/FFFFFF?text=Ahumado'">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-bold text-gray-900 text-sm">Choricharrón Ahumado 500 g</h3>
+                                <span class="text-[#C1121F] font-bold text-sm">$19.900</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Saborizado lentamente con maderas nobles para notas profundas rústicas.</p>
+                        </div>
+                    </div>
+                    <!-- Producto 3 -->
+                    <div class="flex items-start space-x-4 border-b pb-3">
+                        <img src="https://images.unsplash.com/photo-1593001874117-1f9dbd6f448a?auto=compress&cs=tinysrgb&w=150" alt="Choricharrón Picante" class="w-20 h-20 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='https://placehold.co/150x150/C1121F/FFFFFF?text=Picante'">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-bold text-gray-900 text-sm">Choricharrón Picante 500 g</h3>
+                                <span class="text-[#C1121F] font-bold text-sm">$20.900</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">El toque picante ideal equilibrado sin perder el gusto parrillero original.</p>
+                        </div>
+                    </div>
+                    <!-- Producto 4 -->
+                    <div class="flex items-start space-x-4">
+                        <img src="https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=compress&cs=tinysrgb&w=150" alt="Combo Parrillero" class="w-20 h-20 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='https://placehold.co/150x150/C1121F/FFFFFF?text=Combo'">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-bold text-gray-900 text-sm">Combo Parrillero Familiar</h3>
+                                <span class="text-[#C1121F] font-bold text-sm">$42.900</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Selección lista para asar en familia. Calidad y sabor insuperable.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL DE HORARIO -->
+    <div id="horario-modal" class="modal-overlay">
+        <div class="modal-content">
+             <div class="modal-header">
+                <h2 class="modal-header-title">Horario de Despachos</h2>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="space-y-4 text-gray-700">
+                    <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+                        <span class="font-semibold text-gray-900 flex items-center gap-3"><i class="far fa-calendar-alt w-5 text-center text-[#C1121F]"></i>Lunes a Sábado</span>
+                        <span class="font-mono bg-gray-100 px-2 py-1 rounded text-sm">09:00 - 20:00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold text-gray-900 flex items-center gap-3"><i class="far fa-calendar w-5 text-center text-[#C1121F]"></i>Domingos y Festivos</span>
+                        <span class="font-mono bg-gray-100 px-2 py-1 rounded text-sm">10:00 - 16:00</span>
+                    </div>
+                </div>
+                <p class="text-center text-xs text-gray-400 mt-6">¡Pedidos a través del módulo interactivo disponibles 24/7!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL DE INSTALACIÓN -->
+    <div id="install-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-header-title">¡Instalar App Choricharrón!</h2>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                 <p class="text-center text-gray-600 mb-6 text-sm">Agrega este asistente digital directo en tu pantalla de inicio para pedir tus antojos rápidamente.</p>
+                <div class="flex flex-col gap-4">
+                    <div class="p-4 bg-gray-50 rounded-lg border">
+                        <h3 class="text-md font-semibold text-gray-900 mb-2 flex items-center gap-2"><i class="fab fa-apple text-[#C1121F]"></i> Para iPhone (iOS)</h3>
+                        <ol class="list-decimal list-inside text-gray-600 space-y-1 text-xs">
+                            <li>Abre en el navegador <strong>Safari</strong>.</li>
+                            <li>Toca el ícono de <strong>Compartir</strong> <i class="fas fa-share-square"></i>.</li>
+                            <li>Selecciona <strong>"Agregar a la pantalla de inicio"</strong>.</li>
+                        </ol>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border">
+                        <h3 class="text-md font-semibold text-gray-900 mb-2 flex items-center gap-2"><i class="fab fa-android text-[#C1121F]"></i> Para Android</h3>
+                        <ol class="list-decimal list-inside text-gray-600 space-y-1 text-xs">
+                            <li>Abre en el navegador <strong>Google Chrome</strong>.</li>
+                            <li>Toca los <strong>tres puntos</strong> <i class="fas fa-ellipsis-v"></i> de la esquina.</li>
+                            <li>Selecciona <strong>"Agregar a pantalla de inicio"</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- POPUP / MODAL DE CÓDIGO QR -->
+    <div id="qr-code-modal" class="modal-overlay">
+        <div class="modal-content">
+             <div class="modal-header">
+                <h2 class="modal-header-title">Escanea y Comparte</h2>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="text-gray-600 mb-4 text-xs">Apunta con la cámara de otro celular para transferir la tarjeta o realizar un pedido al instante.</p>
+                <div class="flex justify-center p-2 bg-white rounded-lg border max-w-[180px] mx-auto">
+                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://wa.me/573113031480" alt="Código QR Choricharrón" class="rounded-lg">
+                </div>
+                 <p class="text-[10px] text-gray-400 mt-4">Acceso directo al asistente digital 24/7.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL DE CONSTRUCTOR DE PEDIDO EXPRESS REEMPLAZANDO AGENDAR -->
+    <div id="agendar-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-header-title">Pedido Express Choricharrón</h2>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- FORMULARIO CLIENTE -->
+                <div class="space-y-3 mb-6">
+                    <h3 class="text-xs font-bold uppercase text-gray-400 tracking-wider">Datos de Entrega</h3>
+                    <div>
+                        <input type="text" id="client-name" placeholder="👤 Nombre completo *" class="w-full text-sm p-2.5 border rounded-lg focus:outline-none focus:border-[#C1121F]">
+                    </div>
+                    <div>
+                        <input type="tel" id="client-phone" placeholder="📞 Número de teléfono *" class="w-full text-sm p-2.5 border rounded-lg focus:outline-none focus:border-[#C1121F]">
+                    </div>
+                    <div>
+                        <input type="text" id="client-address" placeholder="📍 Dirección de entrega *" class="w-full text-sm p-2.5 border rounded-lg focus:outline-none focus:border-[#C1121F]">
+                    </div>
+                    <div>
+                        <textarea id="client-obs" placeholder="📝 Observaciones (Opcional)" rows="2" class="w-full text-sm p-2.5 border rounded-lg focus:outline-none focus:border-[#C1121F]"></textarea>
+                    </div>
+                </div>
+
+                <!-- CONSTRUCTOR DE PRODUCTOS -->
+                <div class="mb-6">
+                    <h3 class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-2">Productos Seleccionados</h3>
+                    <div id="products-dynamic-container" class="space-y-3">
+                        <!-- Filas insertadas dinámicamente aquí -->
+                    </div>
+                    <button id="add-product-row-btn" class="mt-3 text-xs font-bold text-[#C1121F] hover:underline flex items-center gap-1">
+                        <i class="fas fa-plus-circle"></i> ➕ Agregar otro producto
+                    </button>
+                </div>
+
+                <!-- RESUMEN VISUAL -->
+                <div class="bg-gray-50 p-4 rounded-xl border border-dashed border-gray-300 mb-6">
+                    <h3 class="text-sm font-bold text-gray-900 mb-2">📋 Resumen del pedido</h3>
+                    <div id="visual-summary-content" class="text-xs text-gray-600 space-y-1 mb-3">
+                        <!-- Resumen dinámico -->
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t font-bold text-gray-950 text-sm">
+                        <span>💰 Subtotal productos:</span>
+                        <span id="general-total-text">$0</span>
+                    </div>
+                    <div class="mt-3 bg-amber-50 text-amber-800 p-2.5 rounded-lg text-[11px] leading-relaxed">
+                        <p class="font-semibold">⚠️ El valor mostrado corresponde únicamente a los productos seleccionados.</p>
+                        <p class="mt-0.5">🚚 El costo del domicilio será calculado y confirmado posteriormente según la ubicación de entrega.</p>
+                    </div>
+                </div>
+
+                <!-- BOTÓN DE ENVÍO -->
+                <button id="submit-order-whatsapp-btn" class="w-full py-3 whatsapp-green text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fab fa-whatsapp text-xl"></i>
+                    <span>📲 Enviar pedido por WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lista oficial de productos con sus precios fijos
+        const PRODUCT_CATALOG = [
+            { id: "p1", name: "Choricharrón Tradicional 500 g", price: 18900 },
+            { id: "p2", name: "Choricharrón Ahumado 500 g", price: 19900 },
+            { id: "p3", name: "Choricharrón Picante 500 g", price: 20900 },
+            { id: "p4", name: "Mini Choricharrón para Picadas", price: 24900 },
+            { id: "p5", name: "Combo Parrillero Familiar", price: 42900 },
+            { id: "p6", name: "Pack Degustación", price: 34900 }
+        ];
+
+        // --- Lógica para el Modal de Servicios (Productos) ---
+        const servicesBtn = document.getElementById('services-btn');
+        const servicesModal = document.getElementById('services-modal');
+
+        if(servicesBtn && servicesModal) {
+            const openModal = () => servicesModal.classList.add('active');
+            const closeModal = () => servicesModal.classList.remove('active');
+            servicesBtn.addEventListener('click', openModal);
+            servicesModal.querySelector('.modal-close-btn').addEventListener('click', closeModal);
+            servicesModal.addEventListener('click', (event) => { if (event.target === servicesModal) closeModal(); });
+        }
+       
+        // --- Lógica para el Modal de Horario ---
+        const horarioBtn = document.getElementById('horario-btn');
+        const horarioModal = document.getElementById('horario-modal');
+
+        if(horarioBtn && horarioModal){
+            const openHorarioModal = () => horarioModal.classList.add('active');
+            const closeHorarioModal = () => horarioModal.classList.remove('active');
+            horarioBtn.addEventListener('click', openHorarioModal);
+            horarioModal.querySelector('.modal-close-btn').addEventListener('click', closeHorarioModal);
+            horarioModal.addEventListener('click', (event) => { if (event.target === horarioModal) closeHorarioModal(); });
+        }
+
+        // --- Lógica para el Modal de Instalación ---
+        const installBtn = document.getElementById('install-btn');
+        const installModal = document.getElementById('install-modal');
+
+        if(installBtn && installModal) {
+            const openInstallModal = () => installModal.classList.add('active');
+            const closeInstallModal = () => installModal.classList.remove('active');
+            installBtn.addEventListener('click', openInstallModal);
+            installModal.querySelector('.modal-close-btn').addEventListener('click', closeInstallModal);
+            installModal.addEventListener('click', (event) => { if (event.target === installModal) closeInstallModal(); });
+        }
+        
+        // --- Lógica para el Modal de Código QR ---
+        const qrCodeBtn = document.getElementById('qr-code-btn');
+        const qrCodeModal = document.getElementById('qr-code-modal');
+
+        if(qrCodeBtn && qrCodeModal){
+            const openQrCodeModal = () => qrCodeModal.classList.add('active');
+            const closeQrCodeModal = () => qrCodeModal.classList.remove('active');
+            qrCodeBtn.addEventListener('click', openQrCodeModal);
+            qrCodeModal.querySelector('.modal-close-btn').addEventListener('click', closeQrCodeModal);
+            qrCodeModal.addEventListener('click', (event) => { if (event.target === qrCodeModal) closeQrCodeModal(); });
+        }
+
+        // --- Lógica para Guardar Contacto ---
+        const saveContactBtn = document.getElementById('save-contact-btn');
+        if(saveContactBtn) {
+            const saveContact = () => {
+                const vCard = "BEGIN:VCARD\n" + "VERSION:3.0\n" + "FN:Choricharrón\n" + "TEL;TYPE=WORK,VOICE:3113031480\n" + "EMAIL:pedidos@choricharron.com\n" + "END:VCARD";
+                const blob = new Blob([vCard], { type: "text/vcard" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = "Choricharron.vcf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+            saveContactBtn.addEventListener('click', saveContact);
+        }
+
+        // --- Lógica Avanzada del Constructor del Pedido Modal (Antes Agendar) ---
+        const agendarBtn = document.getElementById('agendar-btn');
+        const agendarModal = document.getElementById('agendar-modal');
+        const dynamicContainer = document.getElementById('products-dynamic-container');
+        const addProductBtn = document.getElementById('add-product-row-btn');
+        const totalText = document.getElementById('general-total-text');
+        const visualSummary = document.getElementById('visual-summary-content');
+        const submitOrderBtn = document.getElementById('submit-order-whatsapp-btn');
+
+        const openOrderModal = () => {
+            agendarModal.classList.add('active');
+            if(dynamicContainer.children.length === 0) {
+                addProductRow();
+            }
+        };
+        const closeOrderModal = () => agendarModal.classList.remove('active');
+
+        if (agendarBtn && agendarModal) {
+            agendarBtn.addEventListener('click', openOrderModal);
+            agendarModal.querySelector('.modal-close-btn').addEventListener('click', closeOrderModal);
+            agendarModal.addEventListener('click', (event) => { if (event.target === agendarModal) closeOrderModal(); });
+        }
+
+        const formatCurrency = (value) => {
+            return '$' + value.toLocaleString('es-CO');
+        };
+
+        const addProductRow = () => {
+            const rowId = 'row-' + Date.now() + '-' + Math.floor(Math.random() * 100);
+            
+            let optionsHtml = '<option value="">-- Selecciona --</option>';
+            PRODUCT_CATALOG.forEach(p => {
+                optionsHtml += `<option value="${p.id}">${p.name} (${formatCurrency(p.price)})</option>`;
+            });
+
+            const rowHtml = `
+                <div id="${rowId}" class="product-row bg-gray-50 p-2 rounded-xl border flex flex-col gap-2 relative pt-7 sm:pt-2 sm:flex-row sm:items-center">
+                    <button class="remove-row-btn absolute top-1.5 right-1.5 text-gray-400 hover:text-red-600 text-sm sm:static sm:order-last" title="Eliminar fila">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <div class="flex-1">
+                        <select class="product-select w-full text-xs p-1.5 border rounded focus:outline-none bg-white">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2 justify-between sm:justify-end">
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] text-gray-400 font-bold">Cant:</span>
+                            <input type="number" class="product-qty w-12 text-xs p-1 border rounded text-center focus:outline-none bg-white font-bold" min="1" value="1">
+                        </div>
+                        <div class="text-right min-w-[75px]">
+                            <span class="product-subtotal text-xs font-bold text-gray-800">$0</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            dynamicContainer.insertAdjacentHTML('beforeend', rowHtml);
+            
+            const currentRow = document.getElementById(rowId);
+            
+            // Listeners
+            currentRow.querySelector('.product-select').addEventListener('change', calculateTotals);
+            currentRow.querySelector('.product-qty').addEventListener('input', calculateTotals);
+            currentRow.querySelector('.remove-row-btn').addEventListener('click', () => {
+                currentRow.remove();
+                calculateTotals();
+            });
+
+            calculateTotals();
+        };
+
+        if(addProductBtn) {
+            addProductBtn.addEventListener('click', addProductRow);
+        }
+
+        function calculateTotals() {
+            let totalGeneral = 0;
+            let summaryHtml = '';
+            const rows = dynamicContainer.querySelectorAll('.product-row');
+            
+            const nameVal = document.getElementById('client-name').value.trim() || 'No especificado';
+            const addressVal = document.getElementById('client-address').value.trim() || 'No especificada';
+
+            summaryHtml += `<p><strong>👤 Cliente:</strong> ${nameVal}</p>`;
+            summaryHtml += `<p><strong>📍 Dirección:</strong> ${addressVal}</p>`;
+            summaryHtml += `<div class="border-t border-gray-200 my-1"></div><p class="font-semibold text-gray-700">🍖 Productos:</p>`;
+
+            let productsSelectedCount = 0;
+
+            rows.forEach(row => {
+                const selectEl = row.querySelector('.product-select');
+                const qtyEl = row.querySelector('.product-qty');
+                const subtotalEl = row.querySelector('.product-subtotal');
+                
+                const productId = selectEl.value;
+                const qty = parseInt(qtyEl.value) || 1;
+                
+                const productFound = PRODUCT_CATALOG.find(p => p.id === productId);
+                
+                if(productFound) {
+                    productsSelectedCount++;
+                    const rowSubtotal = productFound.price * qty;
+                    totalGeneral += rowSubtotal;
+                    subtotalEl.textContent = formatCurrency(rowSubtotal);
+                    
+                    summaryHtml += `<p class="pl-2">• ${qty} x ${productFound.name} = ${formatCurrency(rowSubtotal)}</p>`;
+                } else {
+                    subtotalEl.textContent = '$0';
+                }
+            });
+
+            if(productsSelectedCount === 0) {
+                summaryHtml += `<p class="text-gray-400 italic pl-2">Ningún producto seleccionado</p>`;
+            }
+
+            totalText.textContent = formatCurrency(totalGeneral);
+            visualSummary.innerHTML = summaryHtml;
+        }
+
+        // Vincular campos del cliente al recálculo del resumen en tiempo real
+        ['client-name', 'client-address'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateTotals);
+        });
+
+        // Envío estructurado hacia WhatsApp
+        if(submitOrderBtn) {
+            submitOrderBtn.addEventListener('click', () => {
+                const name = document.getElementById('client-name').value.trim();
+                const phone = document.getElementById('client-phone').value.trim();
+                const address = document.getElementById('client-address').value.trim();
+                const observations = document.getElementById('client-obs').value.trim() || 'Sin observaciones.';
+
+                if(!name || !phone || !address) {
+                    alert('Por favor, completa los campos obligatorios:\n- Nombre\n- Teléfono\n- Dirección de entrega');
+                    return;
+                }
+
+                let productsText = '';
+                let totalGeneral = 0;
+                const rows = dynamicContainer.querySelectorAll('.product-row');
+                
+                rows.forEach(row => {
+                    const productId = row.querySelector('.product-select').value;
+                    const qty = parseInt(row.querySelector('.product-qty').value) || 1;
+                    const productFound = PRODUCT_CATALOG.find(p => p.id === productId);
+                    
+                    if(productFound) {
+                        const rowSubtotal = productFound.price * qty;
+                        totalGeneral += rowSubtotal;
+                        productsText += `${qty} x ${productFound.name} = ${formatCurrency(rowSubtotal)}\n`;
+                    }
+                });
+
+                if(!productsText) {
+                    alert('Debes seleccionar al menos un producto para enviar el pedido.');
+                    return;
+                }
+
+                // Armado del mensaje oficial
+                const message = `Hola Choricharrón.\n\n` +
+                                `Quiero realizar el siguiente pedido.\n\n` +
+                                `👤 Cliente: ${name}\n` +
+                                `📞 Teléfono: ${phone}\n` +
+                                `📍 Dirección: ${address}\n\n` +
+                                `🍖 Productos:\n${productsText}\n` +
+                                `💰 Subtotal productos: ${formatCurrency(totalGeneral)}\n\n` +
+                                `⚠️ Entiendo que el valor del domicilio será calculado y confirmado posteriormente.\n\n` +
+                                `📝 Observaciones:\n${observations}\n\n` +
+                                `Quedo atento a la confirmación del pedido.`;
+
+                const whatsappUrl = `https://wa.me/573113031480?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            });
+        }
+    </script>
+</body>
+</html>
